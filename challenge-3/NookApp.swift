@@ -8,7 +8,7 @@
 import SwiftUI
 
 @main
-struct challenge_3App: App {
+struct NookApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
