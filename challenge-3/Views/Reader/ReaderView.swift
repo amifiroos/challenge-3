@@ -7,7 +7,7 @@ import SwiftUI
 
 struct ReaderView: View {
     let book: Book
-    @Bindable var store: BookStore
+    @Environment(BookStore.self) private var store
     @Environment(\.dismiss) var dismiss
     
     @State private var showingSettings = false
@@ -74,35 +74,55 @@ struct ReaderView: View {
                     .padding(.bottom, 40)
                 }
                 
-                // Reader Bottom Indicator
-                VStack(spacing: 8) {
-                    HStack {
+                // Reader Bottom Indicator (Smooth page switcher arrows)
+                HStack(spacing: 20) {
+                    // Previous Page Button
+                    Button(action: {
+                        changePage(by: -1)
+                    }) {
+                        Image(systemName: "chevron.left")
+                            .font(.title3.bold())
+                            .foregroundStyle(store.readerTheme.textColor)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .disabled(currentPageNumber <= 0)
+                    .opacity(currentPageNumber <= 0 ? 0.3 : 1.0)
+                    .accessibilityLabel(Text("Previous page"))
+                    
+                    Spacer()
+                    
+                    VStack(spacing: 4) {
                         Text("Page \(currentPageNumber) of \(book.pages)")
-                            .font(.caption)
-                            .foregroundStyle(store.readerTheme.textColor.opacity(0.6))
-                        
-                        Spacer()
+                            .font(.subheadline.bold())
+                            .foregroundStyle(store.readerTheme.textColor)
                         
                         Text("\(Int(readingProgress * 100))% Read")
                             .font(.caption)
                             .foregroundStyle(store.readerTheme.textColor.opacity(0.6))
                     }
-                    .padding(.horizontal, 28)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(Text("Page \(currentPageNumber) of \(book.pages), \(Int(readingProgress * 100)) percent read"))
                     
-                    // Native progress slider (mimics the slider shown in Screen 17 settings sheet)
-                    Slider(value: $readingProgress, in: 0.0...1.0, onEditingChanged: { editing in
-                        if !editing {
-                            hasUpdatedProgress = true
-                        }
-                    })
-                    .tint(.nookAccent)
-                    .padding(.horizontal, 28)
-                    .padding(.bottom, 20)
+                    Spacer()
+                    
+                    // Next Page Button
+                    Button(action: {
+                        changePage(by: 1)
+                    }) {
+                        Image(systemName: "chevron.right")
+                            .font(.title3.bold())
+                            .foregroundStyle(store.readerTheme.textColor)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .disabled(currentPageNumber >= book.pages)
+                    .opacity(currentPageNumber >= book.pages ? 0.3 : 1.0)
+                    .accessibilityLabel(Text("Next page"))
                 }
-                .background(
-                    store.readerTheme.backgroundColor
-                        .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: -2)
-                )
+                .padding(.horizontal, 28)
+                .padding(.bottom, 20)
+                .background(store.readerTheme.backgroundColor)
             }
         }
         .statusBarHidden(true)
@@ -110,7 +130,7 @@ struct ReaderView: View {
             readingProgress = book.progress
         }
         .sheet(isPresented: $showingSettings) {
-            ThemeSettingsSheet(store: store)
+            ThemeSettingsSheet()
                 .presentationDetents([.fraction(0.42)])
                 .presentationDragIndicator(.visible)
         }
@@ -118,6 +138,12 @@ struct ReaderView: View {
     
     private var currentPageNumber: Int {
         Int(readingProgress * Double(book.pages))
+    }
+    
+    private func changePage(by amount: Int) {
+        let targetPage = max(0, min(book.pages, currentPageNumber + amount))
+        readingProgress = book.pages > 0 ? Double(targetPage) / Double(book.pages) : 0.0
+        hasUpdatedProgress = true
     }
     
     private func saveCurrentProgress() {
@@ -212,5 +238,6 @@ struct ReaderView: View {
 }
 
 #Preview {
-    ReaderView(book: Book.sampleBooks[0], store: BookStore())
+    ReaderView(book: Book.sampleBooks[0])
+        .environment(BookStore())
 }

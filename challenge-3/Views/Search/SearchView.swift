@@ -6,21 +6,15 @@
 import SwiftUI
 
 struct SearchView: View {
-    @Bindable var store: BookStore
+    @Environment(BookStore.self) private var store
     @State private var searchQuery: String = ""
     @FocusState private var isSearchFieldFocused: Bool
     @ScaledMetric(relativeTo: .largeTitle) private var emptyStateIconSize: CGFloat = 40
     
-    // Mock trending searches matching the design
-    let trendingSearches = [
-        "The Poppy War",
-        "The Ballad of Never After",
-        "Katabasis",
-        "The Ruining God",
-        "Blood Over Bright Haven",
-        "Surrounded by Idiots",
-        "Babel"
-    ]
+    // Dynamic trending searches sourced from actual available database books
+    var trendingSearches: [String] {
+        store.books.map { $0.title }
+    }
     
     // Filtering suggestions matching query
     var suggestions: [Book] {
@@ -36,40 +30,42 @@ struct SearchView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Styled Search Bar (customized to match mockup)
-            HStack {
-                HStack {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundStyle(.nookTextSecondary)
-                    
-                    TextField("Search books, authors...", text: $searchQuery)
-                        .focused($isSearchFieldFocused)
-                        .foregroundStyle(.nookTextPrimary)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                    
-                    if !searchQuery.isEmpty {
-                        Button(action: {
-                            searchQuery = ""
-                        }) {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.nookTextSecondary)
-                        }
-                    }
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
-                .background(
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(Color.nookCard)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(Color.nookTextSecondary.opacity(0.15), lineWidth: 1)
-                        )
-                )
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 12)
-            .background(Color.nookBackground)
+//            HStack {
+//                HStack {
+//                    Image(systemName: "magnifyingglass")
+//                        .foregroundStyle(.nookTextSecondary)
+//                    
+//                    TextField("Search books, authors...", text: $searchQuery)
+//                        .focused($isSearchFieldFocused)
+//                        .foregroundStyle(.nookTextPrimary)
+//                        .autocorrectionDisabled()
+//                        .textInputAutocapitalization(.never)
+//                        .accessibilityLabel(Text("Search books and authors"))
+//                    
+//                    if !searchQuery.isEmpty {
+//                        Button(action: {
+//                            searchQuery = ""
+//                        }) {
+//                            Image(systemName: "xmark.circle.fill")
+//                                .foregroundStyle(.nookTextSecondary)
+//                        }
+//                        .accessibilityLabel(Text("Clear search text"))
+//                    }
+//                }
+//                .padding(.horizontal, 12)
+//                .padding(.vertical, 10)
+//                .background(
+//                    RoundedRectangle(cornerRadius: 12)
+//                        .fill(Color.nookCard)
+//                        .overlay(
+//                            RoundedRectangle(cornerRadius: 12)
+//                                .stroke(Color.nookTextSecondary.opacity(0.15), lineWidth: 1)
+//                        )
+//                )
+//            }
+//            .padding(.horizontal, 24)
+//            .padding(.vertical, 12)
+//            .background(Color.nookBackground)
             
             // List Content
             ScrollView {
@@ -107,6 +103,7 @@ struct SearchView: View {
                                     .background(Color.nookBackground)
                                 }
                                 .buttonStyle(PlainButtonStyle())
+                                .accessibilityLabel(Text("Search for \(term)"))
                                 
                                 Divider()
                                     .background(Color.nookTextSecondary.opacity(0.1))
@@ -132,6 +129,8 @@ struct SearchView: View {
                                         .foregroundStyle(.nookTextPrimary)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .center)
+                                .accessibilityElement(children: .combine)
+                                .accessibilityLabel(Text("No results found for \(searchQuery)"))
                             } else {
                                 ForEach(suggestions) { book in
                                     NavigationLink(value: book) {
@@ -163,6 +162,8 @@ struct SearchView: View {
                                         .padding(.horizontal, 24)
                                     }
                                     .buttonStyle(PlainButtonStyle())
+                                    .accessibilityElement(children: .combine)
+                                    .accessibilityLabel(Text("\(book.title) by \(book.author)"))
                                     
                                     Divider()
                                         .background(Color.nookTextSecondary.opacity(0.1))
@@ -175,17 +176,19 @@ struct SearchView: View {
                 .padding(.vertical, 16)
             }
             .background(Color.nookBackground)
+            .safeAreaInset(edge: .bottom) {
+                Color.clear.frame(height: 90)
+            }
         }
+        .searchable(text: $searchQuery)
         .navigationTitle("Search")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            // Optional: auto-focus or clear search field
-        }
     }
 }
 
 #Preview {
     NavigationStack {
-        SearchView(store: BookStore())
+        SearchView()
+            .environment(BookStore())
     }
 }

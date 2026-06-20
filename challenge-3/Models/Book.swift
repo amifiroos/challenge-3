@@ -57,7 +57,7 @@ extension Book {
         Book(
             title: "The Poppy War",
             author: "R.F. Kuang",
-            coverImage: "poppy_war_cover",
+            coverImage: "thepoppywar_cover2",
             rating: 4.9,
             pages: 544,
             genre: "Fantasy",
@@ -72,7 +72,7 @@ extension Book {
         Book(
             title: "The Alchemist",
             author: "Paulo Coelho",
-            coverImage: "alchemist_cover",
+            coverImage: "thealchemist_cover_2",
             rating: 4.8,
             pages: 163,
             genre: "Literature",
@@ -86,7 +86,7 @@ extension Book {
         Book(
             title: "Ruthless Vows",
             author: "Rebecca Ross",
-            coverImage: "ruthless_vows_cover",
+            coverImage: "ruthlessvow_cover",
             rating: 4.7,
             pages: 432,
             genre: "Romance",
@@ -100,10 +100,10 @@ extension Book {
         Book(
             title: "Babel",
             author: "R.F. Kuang",
-            coverImage: "babel_cover",
+            coverImage: "babel_cover_2",
             rating: 4.9,
             pages: 545,
-            genre: "Literature",
+            genre: "Fantasy",
             synopsis: "Traduttore, traditore: An act of translation is always an act of betrayal. In 1828, a cholera orphan named Robin Swift is brought to London by the mysterious Professor Lovell. There, he trains for years in Latin, Ancient Greek, and Chinese, all in preparation for the day he'll enroll in Oxford University's prestigious Royal Institute of Translation—also known as Babel. Babel is the world's center for translation and, more importantly, silver-working: the art of manifesting the meaning lost in translation using enchanted silver bars. As Robin learns, silver-working powers the British Empire, and translation is the ultimate tool of colonization.",
             isCurrentlyReading: false,
             isToBeRead: true,
@@ -114,7 +114,7 @@ extension Book {
         Book(
             title: "Yellowface",
             author: "R.F. Kuang",
-            coverImage: "yellowface_cover",
+            coverImage: "yellowface_cover_2",
             rating: 4.6,
             pages: 320,
             genre: "Literature",
@@ -126,5 +126,6 @@ extension Book {
             timeReadMinutes: 45,
             lastReadDate: Date().addingTimeInterval(-86400)
         )
+        
     ]
 }

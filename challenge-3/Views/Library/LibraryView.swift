@@ -6,7 +6,7 @@
 import SwiftUI
 
 struct LibraryView: View {
-    @Bindable var store: BookStore
+    @Environment(BookStore.self) private var store
     @State private var libraryTab: Int = 0 // 0 = Current Read, 1 = To Be Read
     
     var body: some View {
@@ -53,7 +53,7 @@ struct LibraryView: View {
                         } else {
                             ForEach(futureBooks) { book in
                                 NavigationLink(value: book) {
-                                    ToBeReadBookCard(book: book, store: store)
+                                    ToBeReadBookCard(book: book)
                                 }
                                 .buttonStyle(PlainButtonStyle())
                             }
@@ -64,6 +64,9 @@ struct LibraryView: View {
                 .padding(.bottom, 20)
             }
             .background(Color.nookBackground)
+            .safeAreaInset(edge: .bottom) {
+                Color.clear.frame(height: 90)
+            }
         }
         .navigationTitle("Library")
         .navigationBarTitleDisplayMode(.inline)
@@ -73,9 +76,12 @@ struct LibraryView: View {
 // Current Read card layout
 struct CurrentBookCard: View {
     let book: Book
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     var body: some View {
-        HStack(spacing: 16) {
+        let cardLayout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(spacing: 16))
+        
+        cardLayout {
             Image(book.coverImage)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
@@ -102,19 +108,8 @@ struct CurrentBookCard: View {
                         .foregroundStyle(.nookAccent)
                 }
                 
-                // Progress Bar
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule()
-                            .fill(Color.nookTextSecondary.opacity(0.15))
-                            .frame(height: 6)
-                        
-                        Capsule()
-                            .fill(Color.nookAccent)
-                            .frame(width: geo.size.width * CGFloat(book.progress), height: 6)
-                    }
-                }
-                .frame(height: 6)
+                // Reusable progress bar
+                NookProgressBar(progress: book.progress, height: 6)
                 
                 HStack {
                     Text("\(book.currentPage) / \(book.pages) pages")
@@ -133,16 +128,22 @@ struct CurrentBookCard: View {
                 .fill(Color.nookCard)
                 .shadow(color: Color.black.opacity(0.03), radius: 6, x: 0, y: 3)
         )
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("\(book.title) by \(book.author), \(Int(book.progress * 100)) percent completed, \(book.pages - book.currentPage) pages left"))
+        .accessibilityHint(Text("Double tap to open details."))
     }
 }
 
 // To Be Read card layout
 struct ToBeReadBookCard: View {
     let book: Book
-    let store: BookStore
+    @Environment(BookStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     var body: some View {
-        HStack(spacing: 16) {
+        let cardLayout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(spacing: 16))
+        
+        cardLayout {
             Image(book.coverImage)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
@@ -188,6 +189,7 @@ struct ToBeReadBookCard: View {
                             .background(Capsule().fill(Color.nookAccent))
                     }
                     .buttonStyle(BorderlessButtonStyle())
+                    .accessibilityLabel(Text("Start reading \(book.title)"))
                 }
             }
         }
@@ -197,6 +199,8 @@ struct ToBeReadBookCard: View {
                 .fill(Color.nookCard)
                 .shadow(color: Color.black.opacity(0.03), radius: 6, x: 0, y: 3)
         )
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("\(book.title) by \(book.author), rating \(String(format: "%.1f", book.rating)) stars"))
     }
 }
 
@@ -230,6 +234,7 @@ struct EmptyLibraryState: View {
 
 #Preview {
     NavigationStack {
-        LibraryView(store: BookStore())
+        LibraryView()
+            .environment(BookStore())
     }
 }

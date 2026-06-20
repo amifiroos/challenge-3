@@ -6,10 +6,11 @@
 import SwiftUI
 
 struct ThemeSettingsSheet: View {
-    @Bindable var store: BookStore
+    @Environment(BookStore.self) private var store
     @Environment(\.dismiss) var dismiss
     
     var body: some View {
+        @Bindable var store = store
         VStack(spacing: 24) {
             // Header
             HStack {
@@ -126,5 +127,6 @@ struct ThemeSettingsSheet: View {
 }
 
 #Preview {
-    ThemeSettingsSheet(store: BookStore())
+    ThemeSettingsSheet()
+        .environment(BookStore())
 }

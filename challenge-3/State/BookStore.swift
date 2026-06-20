@@ -95,11 +95,11 @@ class BookStore {
     }
     
     func updateDailyGoal(to newGoal: Int) {
-        dailyReadingGoal = max(1, newGoal)
+        dailyReadingGoal = min(1440, max(1, newGoal))
     }
     
     func updateYearlyGoal(to newGoal: Int) {
-        yearlyReadingGoal = max(1, newGoal)
+        yearlyReadingGoal = min(1460, max(1, newGoal))
     }
     
     func addMinutesRead(minutes: Int) {

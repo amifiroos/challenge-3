@@ -5,14 +5,15 @@
 
 import SwiftUI
 
-enum GoalType {
+enum GoalType: String, Identifiable {
     case daily
     case yearly
+    var id: String { self.rawValue }
 }
 
 struct GoalSettingsView: View {
     let type: GoalType
-    @Bindable var store: BookStore
+    @Environment(BookStore.self) private var store
     @Environment(\.dismiss) var dismiss
     
     @State private var isAdjusting: Bool = false
@@ -36,6 +37,7 @@ struct GoalSettingsView: View {
                     Text("\(currentValue)")
                         .font(.system(size: 80, weight: .bold, design: .rounded))
                         .foregroundStyle(.nookTextPrimary)
+                        .accessibilityLabel(Text("\(currentValue) \(type == .daily ? "minutes" : "books")"))
                     
                     // Description
                     if type == .daily {
@@ -89,6 +91,7 @@ struct GoalSettingsView: View {
                     }
                     .padding(.horizontal, 24)
                     .padding(.bottom, 40)
+                    .accessibilityHint(Text("Opens settings panel to increase or decrease target limit."))
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -99,6 +102,7 @@ struct GoalSettingsView: View {
                                 .foregroundStyle(Color.nookTextSecondary)
                                 .font(.title3)
                         }
+                        .accessibilityLabel(Text("Close"))
                     }
                 }
                 
@@ -127,6 +131,7 @@ struct GoalSettingsView: View {
                                         .foregroundStyle(.nookTextSecondary)
                                         .font(.headline)
                                 }
+                                .accessibilityLabel(Text("Close settings"))
                             }
                             .padding(.horizontal, 24)
                             .padding(.top, 20)
@@ -134,8 +139,11 @@ struct GoalSettingsView: View {
                             // Adjuster Buttons
                             HStack(spacing: 40) {
                                 Button(action: {
-                                    if tempValue > (type == .daily ? 5 : 1) {
-                                        tempValue -= type == .daily ? 5 : 1
+                                    let step = type == .daily ? 5 : 1
+                                    if tempValue - step >= 1 {
+                                        tempValue -= step
+                                    } else {
+                                        tempValue = 1
                                     }
                                 }) {
                                     Image(systemName: "minus")
@@ -144,14 +152,22 @@ struct GoalSettingsView: View {
                                         .frame(width: 44, height: 44)
                                         .background(Circle().fill(Color.nookBackground))
                                 }
+                                .accessibilityLabel(Text(type == .daily ? "Decrease goal by 5 minutes" : "Decrease goal by 1 book"))
                                 
                                 Text("\(tempValue)")
                                     .font(.system(size: 48, weight: .bold, design: .rounded))
                                     .foregroundStyle(.nookTextPrimary)
                                     .frame(minWidth: 100)
+                                    .accessibilityValue(Text("\(tempValue)"))
                                 
                                 Button(action: {
-                                    tempValue += type == .daily ? 5 : 1
+                                    let maxLimit = type == .daily ? 1440 : 1460
+                                    let step = type == .daily ? 5 : 1
+                                    if tempValue + step <= maxLimit {
+                                        tempValue += step
+                                    } else {
+                                        tempValue = maxLimit
+                                    }
                                 }) {
                                     Image(systemName: "plus")
                                         .font(.title2.bold())
@@ -159,6 +175,7 @@ struct GoalSettingsView: View {
                                         .frame(width: 44, height: 44)
                                         .background(Circle().fill(Color.nookBackground))
                                 }
+                                .accessibilityLabel(Text(type == .daily ? "Increase goal by 5 minutes" : "Increase goal by 1 book"))
                             }
                             .padding(.vertical, 10)
                             
@@ -208,5 +225,6 @@ struct GoalSettingsView: View {
 }
 
 #Preview {
-    GoalSettingsView(type: .daily, store: BookStore())
+    GoalSettingsView(type: .daily)
+        .environment(BookStore())
 }

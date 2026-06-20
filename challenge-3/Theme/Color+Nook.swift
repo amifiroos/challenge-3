@@ -58,11 +58,11 @@ extension Color {
     static var nookTextSecondary: Color {
         Color(uiColor: UIColor { traitCollection in
             if traitCollection.userInterfaceStyle == .dark {
-                // Warm gray
-                return UIColor(red: 0.65, green: 0.58, blue: 0.53, alpha: 1.0)
+                // High contrast warm gray for dark mode (contrast ~6.5:1)
+                return UIColor(red: 0.72, green: 0.66, blue: 0.61, alpha: 1.0)
             } else {
-                // Muted brown-gray
-                return UIColor(red: 0.56, green: 0.48, blue: 0.42, alpha: 1.0)
+                // High contrast dark warm gray for light mode (contrast ~5.3:1)
+                return UIColor(red: 0.48, green: 0.40, blue: 0.34, alpha: 1.0)
             }
         })
     }

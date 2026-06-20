@@ -9,9 +9,12 @@ import SwiftUI
 
 @main
 struct NookApp: App {
+    @State private var store = BookStore()
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(store)
         }
     }
 }

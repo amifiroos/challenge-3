@@ -42,13 +42,30 @@ Here is a summary of the Swift files organized into appropriate architectural fo
 | **Views/Reader** | [ReaderView.swift](file:///Users/ami/Developer/challenge-3/challenge-3/Views/Reader/ReaderView.swift) | Immersive page layout binding text parameters and reading speeds to the book progress. |
 | | [ThemeSettingsSheet.swift](file:///Users/ami/Developer/challenge-3/challenge-3/Views/Reader/ThemeSettingsSheet.swift) | Presentable format customizer controlling reader fonts, sizes, and backgrounds. |
 
+### 7. Clean Grid Cards in All Recommendations & Genres
+- **[CategoryBooksView.swift](file:///Users/ivy/Swift%20Challenge/challenge-3-ami/challenge-3/Views/Home/CategoryBooksView.swift)**:
+  - Adjusted cover image aspect ratio layout constraints to use `.aspectRatio(2/3, contentMode: .fill)` and removed the forced static `height: 180` frame limitation. This allows the book covers to scale proportionally with the dynamic grid column widths, preventing title/author text cropping and restoring proper cover display dimensions.
+  - Styled padding and drop shadows on grid cells to establish a clear visual hierarchy.
+
+### 8. Restored Native Tab Navigation Stacks
+- **[MainTabView.swift](file:///Users/ivy/Swift%20Challenge/challenge-3-ami/challenge-3/Views/Main/MainTabView.swift)**: Wrapped each Tab's child view (`HomeView`, `LibraryView`, `SearchView`) in its own `NavigationStack` and set up `.navigationDestination` modifiers. This resolves the SwiftUI issue where `NavigationLink` elements outside a navigation context are grayed-out/disabled and unclickable, restoring full navigation redirect functionality.
+
+### 9. Functional 'Save To Be Read' Button & Glassmorphic Toast Pop-up
+- **[BookDetailView.swift](file:///Users/ivy/Swift%20Challenge/challenge-3-ami/challenge-3/Views/Detail/BookDetailView.swift)**:
+  - Fetched active, reactive state from `BookStore` using `currentBook` computed property to support real-time SwiftUI state changes.
+  - Restricted the 'Save To Be Read' toggle action to only allow saving when the book has not been read/started (`progress == 0`, `currentPage == 0`, `!isCurrentlyReading`).
+  - Added custom spring-animated, glassmorphic toast notification overlays (`toastView`) for both successful additions and warnings (when attempting to add an in-progress book).
+  - Programmed automatic fade-out dismissal timers (2.5 seconds) using local UUID mapping to prevent race conditions during rapid clicks.
+
+### 10. Dynamic Sourcing for Trending Searches
+- **[SearchView.swift](file:///Users/ivy/Swift%20Challenge/challenge-3-ami/challenge-3/Views/Search/SearchView.swift)**:
+  - Replaced the hardcoded trending searches array with a computed property (`trendingSearches`) that maps directly to the titles of actual books in `store.books`. This ensures all suggestions are valid, clickable, and return search results.
+
 ---
 
-## Technical Details and Verification
+## Validation Results
 
-### Compilation
-The project build succeeded with no errors under the target folder organization structure:
-```bash
-xcodebuild -project challenge-3.xcodeproj -scheme challenge-3 -destination 'generic/platform=iOS Simulator' build
-```
-Result: `** BUILD SUCCEEDED **`
+### Compiler Build Test
+The codebase compiles clean without warnings or errors.
+- **Command**: `xcodebuild -project challenge-3.xcodeproj -scheme challenge-3 -destination 'generic/platform=iOS Simulator' clean build`
+- **Result**: `** BUILD SUCCEEDED **`
