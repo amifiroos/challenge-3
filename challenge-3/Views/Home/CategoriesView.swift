@@ -9,27 +9,40 @@ struct CategoryItem: Identifiable {
     var id: String { name }
     let name: String
     let description: String
-    let icon: String
-    let gradient: LinearGradient
+    let imageName: String
 }
 
 struct CategoriesView: View {
     @Environment(BookStore.self) private var store
     
     private let categories = [
-        CategoryItem(name: "Romance", description: "Feel the love in different form", icon: "heart.fill", gradient: LinearGradient(colors: [Color.pink.opacity(0.8), Color.orange.opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing)),
-        CategoryItem(name: "Literature", description: "Story throughout history", icon: "book.closed.fill", gradient: LinearGradient(colors: [Color.brown.opacity(0.8), Color.yellow.opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing)),
-        CategoryItem(name: "Fantasy", description: "Explore the world of dream", icon: "sparkles", gradient: LinearGradient(colors: [Color.purple.opacity(0.8), Color.blue.opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing)),
-        CategoryItem(name: "Sci-Fiction", description: "Beyond Tomorrow", icon: "globe.desk.fill", gradient: LinearGradient(colors: [Color.cyan.opacity(0.8), Color.teal.opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        CategoryItem(name: "Romance", description: "Feel the love in different form", imageName: "romance"),
+        CategoryItem(name: "Literature", description: "Story throughout history", imageName: "literature"),
+        CategoryItem(name: "Fantasy", description: "Explore the world of dream", imageName: "fantasy"),
+        CategoryItem(name: "Sci-Fiction", description: "Beyond Tomorrow", imageName: "sci-fi")
     ]
     
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
+            VStack(spacing: 16) {
                 ForEach(categories) { cat in
                     NavigationLink(value: cat.name) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 10) {
+                        ZStack(alignment: .bottomLeading) {
+                            Image(cat.imageName)
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                                .frame(minWidth: 0, maxWidth: .infinity)
+                                .frame(height: 140)
+                                .clipped()
+                                .overlay {
+                                    LinearGradient(
+                                        colors: [.black.opacity(0.2), .black.opacity(0.8)],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                }
+                            
+                            VStack(alignment: .leading, spacing: 4) {
                                 Text(cat.name)
                                     .font(.title3.bold())
                                     .foregroundStyle(.white)
@@ -38,16 +51,10 @@ struct CategoriesView: View {
                                     .font(.subheadline)
                                     .foregroundStyle(.white.opacity(0.8))
                             }
-                            Spacer()
-                            Image(systemName: cat.icon)
-                                .font(.title)
-                                .foregroundStyle(.white.opacity(0.3))
+                            .padding(20)
                         }
-                        .padding(24)
-                        .frame(height: 120)
-                        .background(cat.gradient)
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                        .shadow(color: Color.black.opacity(0.08), radius: 6, x: 0, y: 3)
+                        .frame(height: 140)
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
                     }
                     .buttonStyle(PlainButtonStyle())
                     .accessibilityElement(children: .combine)

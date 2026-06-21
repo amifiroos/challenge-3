@@ -8,12 +8,13 @@ import SwiftUI
 struct NookProgressBar: View {
     let progress: Double
     var height: CGFloat = 6
+    var trackColor: Color = .nookTextSecondary.opacity(0.15)
     
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(.nookTextSecondary.opacity(0.15))
+                    .fill(trackColor)
                 
                 Capsule()
                     .fill(.nookAccent)

@@ -8,8 +8,7 @@ import SwiftUI
 struct BookCategory: Identifiable {
     var id: String { name }
     let name: String
-    let icon: String
-    let gradient: LinearGradient
+    let imageName: String
 }
 
 struct HomeView: View {
@@ -18,10 +17,10 @@ struct HomeView: View {
     @State private var selectedGoalType: GoalType?
     
     private let categories = [
-        BookCategory(name: "Romance", icon: "heart.fill", gradient: LinearGradient(colors: [Color.pink.opacity(0.8), Color.orange.opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing)),
-        BookCategory(name: "Literature", icon: "book.closed.fill", gradient: LinearGradient(colors: [Color.brown.opacity(0.8), Color.yellow.opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing)),
-        BookCategory(name: "Fantasy", icon: "sparkles", gradient: LinearGradient(colors: [Color.purple.opacity(0.8), Color.blue.opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing)),
-        BookCategory(name: "Sci-Fiction", icon: "globe.desk.fill", gradient: LinearGradient(colors: [Color.cyan.opacity(0.8), Color.teal.opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        BookCategory(name: "Romance", imageName: "romance"),
+        BookCategory(name: "Literature", imageName: "literature"),
+        BookCategory(name: "Fantasy", imageName: "fantasy"),
+        BookCategory(name: "Sci-Fiction", imageName: "sci-fi")
     ]
     
     var body: some View {
@@ -121,45 +120,55 @@ private struct ContinueReadingSection: View {
                         Image(activeBook.coverImage)
                             .resizable()
                             .aspectRatio(contentMode: .fill)
-                            .frame(width: 60, height: 90)
+                            .frame(width: 80, height: 120)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .shadow(color: Color.black.opacity(0.1), radius: 4, x: 0, y: 2)
+                            .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 3)
                         
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(activeBook.title)
-                                        .font(.headline)
-                                        .foregroundStyle(.nookTextPrimary)
-                                        .lineLimit(1)
-                                    Text(activeBook.author)
-                                        .font(.subheadline)
-                                        .foregroundStyle(.nookTextSecondary)
-                                }
-                                Spacer()
-                                Text("\(Int(activeBook.progress * 100))%")
-                                    .font(.subheadline.bold())
-                                    .foregroundStyle(.nookAccent)
+                        VStack(alignment: .leading, spacing: 0) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(activeBook.title)
+                                    .font(.headline)
+                                    .foregroundStyle(.white)
+                                    .lineLimit(2)
+                                Text(activeBook.author)
+                                    .font(.headline)
+                                    .foregroundStyle(.white.opacity(0.8))
                             }
                             
-                            // Reusable progress bar
-                            NookProgressBar(progress: activeBook.progress, height: 6)
+                            Spacer(minLength: 16)
                             
-                            Text("\(activeBook.pages - activeBook.currentPage) pages left")
-                                .font(.caption)
-                                .foregroundStyle(.nookTextSecondary)
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("\(Int(activeBook.progress * 100))% completed")
+                                    .font(.headline)
+                                    .foregroundStyle(.white)
+                                
+                                // Reusable progress bar
+                                NookProgressBar(progress: activeBook.progress, height: 6, trackColor: .white)
+                            }
                         }
                     }
-                    .padding(16)
+                    .padding(20)
                     .background(
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(Color.nookCard)
-                            .shadow(color: Color.black.opacity(0.04), radius: 8, x: 0, y: 4)
+                        GeometryReader { geo in
+                            ZStack {
+                                Image(activeBook.coverImage)
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fill)
+                                    .frame(width: geo.size.width, height: geo.size.height)
+                                    .scaleEffect(1.2)
+                                    .blur(radius: 14)
+                                    .clipped()
+                                
+                                Color.black.opacity(0.5)
+                            }
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
                     )
+                    .shadow(color: Color.black.opacity(0.15), radius: 8, x: 0, y: 4)
                 }
                 .buttonStyle(PlainButtonStyle())
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel(Text("Continue reading \(activeBook.title) by \(activeBook.author), \(Int(activeBook.progress * 100)) percent completed, \(activeBook.pages - activeBook.currentPage) pages left"))
+                .accessibilityLabel(Text("Continue reading \(activeBook.title) by \(activeBook.author), \(Int(activeBook.progress * 100)) percent completed"))
                 .accessibilityHint(Text("Double tap to open in reader."))
             }
             .padding(.horizontal, 24)
@@ -252,23 +261,26 @@ private struct BrowseCategoriesSection: View {
                 HStack(spacing: 16) {
                     ForEach(categories) { cat in
                         NavigationLink(value: cat.name) {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 12) {
-                                    Image(systemName: cat.icon)
-                                        .font(.title3)
-                                        .foregroundStyle(.white)
-                                        .frame(width: 36, height: 36)
-                                        .background(Circle().fill(Color.white.opacity(0.2)))
-                                    
-                                    Text(cat.name)
-                                        .font(.headline)
-                                        .foregroundStyle(.white)
-                                }
-                                Spacer()
+                            ZStack(alignment: .bottomLeading) {
+                                Image(cat.imageName)
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fill)
+                                    .frame(width: 150, height: 110)
+                                    .clipped()
+                                    .overlay {
+                                        LinearGradient(
+                                            colors: [.black.opacity(0.2), .black.opacity(0.8)],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        )
+                                    }
+                                
+                                Text(cat.name)
+                                    .font(.headline)
+                                    .foregroundStyle(.white)
+                                    .padding(16)
                             }
-                            .padding(16)
                             .frame(width: 150, height: 110)
-                            .background(cat.gradient)
                             .clipShape(RoundedRectangle(cornerRadius: 16))
                             .shadow(color: Color.black.opacity(0.06), radius: 6, x: 0, y: 3)
                         }
